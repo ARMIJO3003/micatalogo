@@ -1,0 +1,72 @@
+<ion-app>
+  <ion-split-pane contentId="contenido-principal">
+    <ion-menu contentId="contenido-principal" type="overlay">
+      <ion-header>
+        <ion-toolbar color="primary">
+          <ion-title>MiCatálogo</ion-title>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content>
+        <ion-list lines="none">
+          @for (p of paginas; track p.url) {
+            <ion-menu-toggle [autoHide]="false">
+              <ion-item
+                [routerLink]="p.url"
+                routerDirection="root"
+                routerLinkActive="seleccionado"
+                [detail]="false"
+              >
+                <ion-icon slot="start" [name]="p.icono"></ion-icon>
+                <ion-label>{{ p.titulo }}</ion-label>
+              </ion-item>
+            </ion-menu-toggle>
+          }
+
+          <ion-menu-toggle [autoHide]="false">
+            <ion-item [button]="true" [detail]="false" (click)="modalCarrito.abrir()">
+              <ion-icon slot="start" name="cart"></ion-icon>
+              <ion-label>Carrito</ion-label>
+              <ion-badge slot="end" color="tertiary">{{ carrito.unidades() }}</ion-badge>
+            </ion-item>
+          </ion-menu-toggle>
+        </ion-list>
+
+        <ion-list lines="none">
+          <ion-list-header><ion-label>Categorías</ion-label></ion-list-header>
+
+          @if (categorias(); as lista) {
+            @for (c of lista; track c.slug) {
+              <ion-menu-toggle [autoHide]="false">
+                <ion-item
+                  [routerLink]="['/categoria', c.slug]"
+                  routerDirection="root"
+                  routerLinkActive="seleccionado"
+                  [detail]="false"
+                >
+                  <ion-icon slot="start" name="pricetag"></ion-icon>
+                  <ion-label>{{ c.name }}</ion-label>
+                </ion-item>
+              </ion-menu-toggle>
+            }
+
+            @if (errorCategorias()) {
+              <ion-item>
+                <ion-icon slot="start" name="alert-circle" color="danger"></ion-icon>
+                <ion-note>No se pudieron cargar</ion-note>
+              </ion-item>
+            }
+          } @else {
+            @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+              <ion-item>
+                <ion-skeleton-text [animated]="true" style="width: 70%"></ion-skeleton-text>
+              </ion-item>
+            }
+          }
+        </ion-list>
+      </ion-content>
+    </ion-menu>
+
+    <ion-router-outlet id="contenido-principal"></ion-router-outlet>
+  </ion-split-pane>
+</ion-app>

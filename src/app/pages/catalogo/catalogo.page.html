@@ -1,0 +1,68 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-title>{{ titulo() }}</ion-title>
+    <app-boton-carrito slot="end" />
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refrescar($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="barra">
+    <ion-note>{{ cargando() ? 'Cargando...' : total() + ' productos' }}</ion-note>
+    <ion-chip (click)="elegirOrden()" color="primary">
+      <ion-icon name="swap-vertical"></ion-icon>
+      <ion-label>{{ nombreOrden() }}</ion-label>
+    </ion-chip>
+  </div>
+
+  @if (error(); as mensaje) {
+    <div class="estado">
+      <ion-icon name="cloud-offline-outline"></ion-icon>
+      <p>{{ mensaje }}</p>
+      <ion-button (click)="cargar()">
+        <ion-icon slot="start" name="refresh"></ion-icon>Reintentar
+      </ion-button>
+    </div>
+  } @else {
+    <ion-grid>
+      <ion-row>
+        @if (cargando()) {
+          @for (e of esqueletos; track $index) {
+            <ion-col size="6" size-md="4" size-lg="3">
+              <ion-card class="esqueleto">
+                <ion-skeleton-text [animated]="true" class="foto-esq"></ion-skeleton-text>
+                <ion-card-content>
+                  <ion-skeleton-text [animated]="true" style="width: 90%"></ion-skeleton-text>
+                  <ion-skeleton-text [animated]="true" style="width: 50%"></ion-skeleton-text>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+          }
+        } @else {
+          @for (p of productos(); track p.id) {
+            <ion-col size="6" size-md="4" size-lg="3">
+              <app-tarjeta-producto [producto]="p" (agregar)="alAgregar($event)" />
+            </ion-col>
+          }
+        }
+      </ion-row>
+    </ion-grid>
+
+    <ion-infinite-scroll
+      (ionInfinite)="cargarMas($event)"
+      [disabled]="cargando() || !hayMas()"
+    >
+      <ion-infinite-scroll-content loadingText="Cargando más productos..."></ion-infinite-scroll-content>
+    </ion-infinite-scroll>
+
+    @if (!cargando() && !hayMas() && productos().length > 0) {
+      <p class="ion-text-center">
+        <ion-note>Viste los {{ total() }} productos</ion-note>
+      </p>
+    }
+  }
+</ion-content>
